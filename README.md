@@ -32,6 +32,8 @@ npm test
 - **Pause / Resume**: `P` or `Esc`
 - **Toggle Sound**: `M`
 
+![Hardcore](hardcore.png)
+
 ## Design Spec
 
 See [SPEC.md](SPEC.md) for the full design specification.
