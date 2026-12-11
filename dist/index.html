@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BREAKOUT // HARDCORE</title>
+    <script type="module" crossorigin src="./assets/index-DinezhrN.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Cu2R01Fh.css">
+  </head>
+  <body>
+    <div id="app">
+      <!-- Top HUD bar -->
+      <header class="hud-bar" id="hud-bar">
+        <div class="hud-brand">
+          <span class="brand-dot"></span>
+          <span class="brand-title">BREAKOUT</span>
+          <span class="brand-tag">HARDCORE</span>
+        </div>
+        <div class="hud-stats">
+          <div class="stat-pill">
+            <span class="stat-label">SCORE</span>
+            <span class="stat-value" id="hud-score">0</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">MULT</span>
+            <span class="stat-value accent-cyan" id="hud-mult">1.00x</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">BRICKS</span>
+            <span class="stat-value" id="hud-bricks">0</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">LIVES</span>
+            <span class="stat-value accent-amber" id="hud-lives">3</span>
+          </div>
+          <div class="stat-pill">
+            <span class="stat-label">TIME</span>
+            <span class="stat-value" id="hud-time">00:00</span>
+          </div>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-mute" class="icon-btn" title="Toggle Sound (M)">SFX ON</button>
+          <button id="btn-pause" class="icon-btn" title="Pause (P / Esc)" disabled>PAUSE</button>
+          <button id="btn-menu" class="icon-btn" title="Return to Setup">SETUP</button>
+        </div>
+      </header>
+
+      <!-- Main Playfield Stage -->
+      <main class="stage-wrap">
+        <div class="canvas-shell" id="canvas-shell">
+          <canvas id="game-canvas" width="900" height="640"></canvas>
+
+          <!-- Start / Configuration Overlay -->
+          <section class="overlay" id="overlay-setup">
+            <div class="panel setup-panel">
+              <div class="panel-header">
+                <div>
+                  <h1>BREAKOUT <span class="accent-cyan">// HARDCORE</span></h1>
+                  <p class="subtitle">Configure resistance parameters. Clear every brick to win.</p>
+                </div>
+                <div class="multiplier-badge">
+                  <span class="mult-label">SCORE MULTIPLIER</span>
+                  <span class="mult-value" id="setup-mult">1.65x</span>
+                </div>
+              </div>
+
+              <!-- Presets -->
+              <div class="section-block">
+                <div class="section-label">PRESETS</div>
+                <div class="preset-row" id="preset-row">
+                  <button class="preset-btn" data-preset="standard">
+                    <strong>Standard</strong>
+                    <span>Balanced speed &amp; mild resistance</span>
+                  </button>
+                  <button class="preset-btn active" data-preset="volatile">
+                    <strong>Volatile</strong>
+                    <span>Fast ball &amp; active hazards</span>
+                  </button>
+                  <button class="preset-btn" data-preset="nightmare">
+                    <strong>Nightmare</strong>
+                    <span>Max resistance, 2 lives, relentless</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Custom Dials -->
+              <div class="config-grid">
+                <div class="control-card">
+                  <div class="control-top">
+                    <label for="opt-speed">STARTING SPEED</label>
+                    <span class="control-readout" id="readout-speed">Fast</span>
+                  </div>
+                  <input type="range" id="opt-speed" min="0" max="3" step="1" value="1" />
+                  <div class="range-ticks">
+                    <span>Cruise</span><span>Fast</span><span>Overdrive</span><span>Hyper</span>
+                  </div>
+                </div>
+
+                <div class="control-card">
+                  <div class="control-top">
+                    <label for="opt-resistance">RESISTANCE LEVEL</label>
+                    <span class="control-readout accent-amber" id="readout-resistance">3 / 5</span>
+                  </div>
+                  <input type="range" id="opt-resistance" min="0" max="5" step="1" value="3" />
+                  <div class="range-ticks">
+                    <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+                  </div>
+                </div>
+
+                <div class="control-card">
+                  <div class="control-top">
+                    <label for="opt-lives">STARTING LIVES</label>
+                    <span class="control-readout" id="readout-lives">3</span>
+                  </div>
+                  <input type="range" id="opt-lives" min="1" max="5" step="1" value="3" />
+                  <div class="range-ticks">
+                    <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Hazard Toggles -->
+              <div class="section-block">
+                <div class="section-label">UNEXPECTED ELEMENTS</div>
+                <div class="toggle-grid">
+                  <label class="toggle-card">
+                    <input type="checkbox" id="opt-regen" checked />
+                    <div class="toggle-body">
+                      <span class="toggle-title">Regenerating Bricks</span>
+                      <span class="toggle-desc">Destroyed cells telegraph and rematerialize</span>
+                    </div>
+                  </label>
+                  <label class="toggle-card">
+                    <input type="checkbox" id="opt-debris" checked />
+                    <div class="toggle-body">
+                      <span class="toggle-title">Falling Debris</span>
+                      <span class="toggle-desc">Shards narrow your paddle; catch cyan Repairs</span>
+                    </div>
+                  </label>
+                  <label class="toggle-card">
+                    <input type="checkbox" id="opt-armor" checked />
+                    <div class="toggle-body">
+                      <span class="toggle-title">Armored &amp; Shifting</span>
+                      <span class="toggle-desc">Multi-hit plating &amp; lateral gap-closing shifts</span>
+                    </div>
+                  </label>
+                  <label class="toggle-card">
+                    <input type="checkbox" id="opt-surprise" checked />
+                    <div class="toggle-body">
+                      <span class="toggle-title">Surprise Events</span>
+                      <span class="toggle-desc">A shark bites a hole in your plank, or a UFO beams it up — dodge or hit back</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- High Scores + Launch -->
+              <div class="setup-footer">
+                <div class="leaderboard-mini" id="leaderboard-mini">
+                  <div class="section-label">TOP CLEARS</div>
+                  <div id="highscores-list" class="highscores-list"></div>
+                </div>
+                <div class="launch-col">
+                  <button id="btn-launch" class="primary-btn">LAUNCH RUN</button>
+                  <div class="controls-hint">
+                    Mouse or <code>A/D</code> <code>←/→</code> &middot; <code>Click/Space</code> serve &middot; <code>P</code> pause
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Pause Overlay -->
+          <section class="overlay hidden" id="overlay-pause">
+            <div class="panel compact-panel">
+              <h2>PAUSED</h2>
+              <p class="subtitle">Simulation suspended.</p>
+              <div class="modal-actions">
+                <button id="btn-resume" class="primary-btn">RESUME</button>
+                <button id="btn-restart-pause" class="secondary-btn">RESTART RUN</button>
+                <button id="btn-setup-pause" class="ghost-btn">CHANGE OPTIONS</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- End (Victory / Game Over) Overlay -->
+          <section class="overlay hidden" id="overlay-end">
+            <div class="panel compact-panel">
+              <div class="end-badge" id="end-badge">BOARD CLEARED</div>
+              <h2 id="end-title">VICTORY</h2>
+              <p class="subtitle" id="end-subtitle">All bricks neutralized.</p>
+              <div class="end-stats" id="end-stats">
+                <div class="end-stat">
+                  <span>FINAL SCORE</span>
+                  <strong id="end-score">0</strong>
+                </div>
+                <div class="end-stat">
+                  <span>MULTIPLIER</span>
+                  <strong id="end-mult">1.00x</strong>
+                </div>
+                <div class="end-stat">
+                  <span>TIME</span>
+                  <strong id="end-time">00:00</strong>
+                </div>
+                <div class="end-stat">
+                  <span>MAX COMBO</span>
+                  <strong id="end-combo">0x</strong>
+                </div>
+              </div>
+              <div class="modal-actions">
+                <button id="btn-play-again" class="primary-btn">PLAY AGAIN</button>
+                <button id="btn-setup-end" class="secondary-btn">CHANGE OPTIONS</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+  </body>
+</html>
